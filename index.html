@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歌詞のたねくん</title>
+<meta name="description" content="「蒸発」と「さよなら」。理科のことばとこころのことばを引くと、歌の書き出しが生まれるアプリ。">
+<style>
+:root{--bg:#dcebdd;--ink:#20352b;--soft:#4d6a5a;--paper:#fff;--line:#b9d2c0;--sci:#1f6f8b;--heart:#c2415d;--leaf:#2f7d4f;--sun:#ffd25e}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+main{max-width:720px;margin:0 auto;padding:14px}
+h1{text-align:center;margin:6px 0 0;font-size:1.7rem}
+.sub{text-align:center;text-wrap:balance;margin:0 0 12px;color:var(--soft);font-size:.95rem}
+.card{background:var(--paper);border-radius:16px;padding:14px;margin:12px 0}
+h2{margin:0 0 8px;font-size:1.1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:is(button,input,textarea):focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.center{justify-content:center}
+.pill{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;min-height:40px}
+.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.go{background:var(--leaf);color:#fff;border:0;border-radius:999px;padding:11px 28px;font-weight:bold;font-size:1.1rem}
+.seeds{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:14px 0}
+.seed{color:#fff;text-align:center;padding:20px 8px 14px;min-width:0;min-height:164px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#sSeed{background:var(--sci);border-radius:58% 42% 48% 52%/62% 60% 40% 38%}
+#hSeed{background:var(--heart);border-radius:42% 58% 52% 48%/60% 62% 38% 40%}
+.seed small{font-size:.8rem}
+.seed b{font-size:clamp(1.25rem,5.4vw,1.9rem);line-height:1.3}
+.seed button{margin-top:8px;background:transparent;border:2px solid #fff;color:#fff;border-radius:999px;padding:2px 12px;font-size:.85rem;min-height:34px}
+.seed button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.x{font-size:1.5rem;font-weight:bold;color:var(--soft)}
+.spin b{animation:sh .12s linear infinite alternate}
+@keyframes sh{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.verse{margin:0;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(1rem,4.2vw,1.35rem);font-weight:bold;line-height:2.1}
+.verse span{display:block;border-bottom:1px solid var(--line)}
+.verse.in span{animation:up .5s both}
+.verse.in span:nth-child(2){animation-delay:.15s}.verse.in span:nth-child(3){animation-delay:.3s}.verse.in span:nth-child(4){animation-delay:.45s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+dl{margin:12px 0 0}
+dt{font-weight:bold;font-size:.9rem}
+dd{margin:0 0 8px}
+.s{color:var(--sci)}.h{color:var(--heart)}
+input[type=text]{border:2px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0;flex:1 1 150px}
+textarea{width:100%;min-height:230px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;line-height:2;resize:vertical;font-size:16px}
+.pad{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:end}
+.pad svg{width:100%;height:auto;display:block}
+.pad figure{margin:0;text-align:center;font-size:.85rem;color:var(--soft)}
+.cnt{list-style:none;margin:8px 0;padding:0;font-size:.9rem}
+.cnt li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:2px 0}
+.cnt span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt span:last-child{flex:none;font-weight:bold}
+.chords{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.chords div{text-align:center;background:var(--bg);border-radius:10px;padding:8px 2px;font-weight:bold}
+.chords .on{background:var(--sun)}
+.mini{font-size:.86rem;color:var(--soft);margin:6px 0}
+.saved{border-top:1px solid var(--line);padding:10px 0}
+.saved p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{text-align:center;font-size:.85rem;color:var(--soft);margin:18px 0 8px}
+@media(max-width:520px){.pad{grid-template-columns:1fr}.pad figure{margin:0 auto}.pad svg{width:110px;margin:0 auto}h1{font-size:1.45rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>🌱 歌詞のたねくん</h1>
+<p class="sub">理科のことば × こころのことばで、歌の書き出しが生まれる</p>
+
+<div class="row center" id="moods" role="group" aria-label="気分"></div>
+<div class="seeds">
+  <div class="seed" id="sSeed"><small>理科のことば</small><b id="sWord"></b><button id="sKeep" aria-pressed="false">とめておく</button></div>
+  <div class="x" aria-hidden="true">×</div>
+  <div class="seed" id="hSeed"><small>こころのことば</small><b id="hWord"></b><button id="hKeep" aria-pressed="false">とめておく</button></div>
+</div>
+<div class="row center"><button class="go" id="draw">たねを引く</button></div>
+
+<section class="card">
+  <h2>書き出しの4行</h2>
+  <p class="verse" id="verse" aria-live="polite"></p>
+  <div class="row" style="margin-top:12px"><button class="pill" id="alt">別の書き出し</button><button class="pill" id="use">この4行から書く</button></div>
+  <dl>
+    <dt class="s" id="fT"></dt><dd id="fact"></dd>
+    <dt>つなぐヒント</dt><dd id="hint"></dd>
+    <dt class="h">自分に聞いてみる</dt><dd id="ask"></dd>
+  </dl>
+  <div class="row"><label for="own" style="font-weight:bold;font-size:.9rem">こころのことばを自分で</label><input type="text" id="own" maxlength="8" placeholder="例：放課後"><button class="pill" id="ownGo">入れる</button></div>
+</section>
+
+<section class="card">
+  <h2>口ずさむための伴奏</h2>
+  <div class="chords" id="chords"></div>
+  <div class="row"><button class="pill" id="play">▶ 鳴らす</button><span class="mini" id="tempo"></span></div>
+  <p class="mini">気分を変えると、コードと速さも変わります。iPhoneで音が出ないときは、消音モードを切ってください。</p>
+</section>
+
+<section class="card">
+  <h2>続きを書く</h2>
+  <div class="pad">
+    <textarea id="pad" aria-label="歌詞" placeholder="ここに続きを書くと、芽が育ちます"></textarea>
+    <figure><svg viewBox="0 0 120 150" id="plant" role="img" aria-label="育つ芽"></svg><figcaption id="stage"></figcaption></figure>
+  </div>
+  <ul class="cnt" id="cnt"></ul>
+  <p class="mini">音の数は、ひらがな・カタカナだけの行で数えます（「きゃ」は1つ、「っ」「ー」「ん」も1つ）。</p>
+  <div class="row"><button class="pill" id="save">たね箱にしまう</button><button class="pill" id="copy">コピー</button><button class="pill" id="clear">白紙にする</button></div>
+  <p class="mini" id="msg" role="status"></p>
+</section>
+
+<section class="card"><h2>たね箱</h2><div id="box"></div><p class="mini">書いたことばは、このブラウザの中だけに残ります。</p></section>
+<footer>© 2026 理科室にいるけど</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// 理科：ことば, ほんとうの意味, 歌へのつなぎ, 書き出し2組
+const SCI=[
+["蒸発","液体が表面から気体に変わること。水は100℃にならなくても蒸発する。","消えたように見えて、空気の中にちゃんといる。",["コップの水が 朝には少し減っていた","だれも見ていないあいだに 空へ行ったんだ"],["濡れた靴あとが うすくなっていく","乾いただけで 消えたわけじゃない"]],
+["共鳴","同じ振動数の音を受けて、ふれていないものが鳴りだすこと。","ふれていないのに、同じ高さのものだけがふるえだす。",["となりの音叉が 勝手に鳴りだした","さわってもいないのに 同じ音で"],["きみが歌うと 窓がふるえる","ぼくの中の どこかもふるえる"]],
+["結晶","粒が規則正しく並んだ固体。水溶液をゆっくり冷やすと大きく育ちやすい。","急がないほど、大きく育つ。",["急いで冷ますと 小さな粒になる","ゆっくり待った夜だけ 大きく光る"],["透きとおった角が ひとつ増えた","昨日のぼくには なかったかたち"]],
+["慣性","力がはたらかなければ、動くものは動き続け、止まったものは止まり続ける性質。","急には止まれない。急には動きだせない。",["バスが止まって 体だけ前に出た","まだ進むつもりで いたんだな"],["ブレーキのあとも 荷物がすべっていく","急に止まれる ものなんてないよ"]],
+["屈折","光が、水と空気のような境目をななめに通るとき、折れ曲がること。","まっすぐ進んでいても、境目で向きが変わる。",["水にさしたストローが 折れて見える","ほんとうは ずっとまっすぐなのに"],["プールの底が 思ったより近い","手をのばしたら まだ遠かった"]],
+["飽和","決まった量の水に、物質がもうこれ以上とけなくなった状態。","受けとめられる量には、限りがある。",["かきまぜても もう砂糖はとけない","底にたまって きらきらしている"],["あと一杯だけ と入れた砂糖が","グラスの底で 行き場をなくした"]],
+["中和","酸とアルカリが、たがいの性質を打ち消しあうこと。水と塩（えん）ができる。","打ち消しあったあとに、新しいものが残る。",["すっぱい言葉に にがい返事","まざったあとに 塩が残った"],["一滴ずつ 一滴ずつ落とす","色が消える その手前まで"]],
+["月食","月が地球の影に入り、欠けたり赤く見えたりすること。","月をかくしているのは、自分たちの星の影。",["丸い月が 端から欠けていく","あの影は ぼくらの立っている星だ"],["赤くにじんだ月を 黙って見ていた","隠したのは こっちのほうなのに"]],
+["化石","大昔の生物の体や、すんでいたあとが地層などに残ったもの。","見つかるまで、とても長いあいだそこにいた。",["石を割ったら 貝がらが出てきた","ここが海だった日を まだ覚えてる"],["何万年も 土の下にいて","見つかったのは 水曜の午後"]],
+["静電気","ちがうものどうしがこすれて、たまった電気。","こすれあううちに、知らずにたまっている。",["ドアノブの前で 指がためらう","冬だけ知ってる 小さな火花"],["セーターを脱いだら 夜がはじけた","暗い部屋に 青い音がした"]],
+["光年","光が1年かけて進む距離。約9兆5000億km。時間ではなく長さの単位。","見えているのは、いまではなく昔の光。",["いま見えた星は ずっと昔の光","あそこにまだ いるのかな"],["いちばん速いものでも 何年もかかる","そんな距離が 空にはふつうにある"]],
+["表面張力","液体の表面が、できるだけ小さくなろうとする力。","あふれそうで、ぎりぎりこぼれない。",["ふちより高く 水がふくらんでいる","あと一滴で こぼれてしまう"],["一円玉が 水の上で眠ってる","そっと置けば 沈まないんだ"]],
+["浮力","水などの中にあるものが受ける、上向きの力。沈んでいるものにもはたらく。","沈んでいるときも、下から押されている。",["プールの中で 体が軽くなる","見えない手が 下から押している"],["沈んだ石も ほんとうは少し","水に持ちあげて もらっている"]],
+["光合成","植物が光を使い、水と二酸化炭素から養分と酸素をつくるはたらき。","光を受けて、自分の中に養分をつくる。",["葉っぱが黙って 光を食べている","音もたてずに 今日をつくる"],["窓辺の鉢が 朝を待っている","光がなければ つくれないものがある"]],
+["満ち潮","海面が高くなること。おもに月の引力で起こり、約6時間で引き潮へ移る。","遠くの月に引かれて、海が動く。",["砂に書いた字が もう波の下だ","月が引いたんだ ぼくじゃない"],["来たときの道が 海にしずんだ","六時間あれば 景色は変わる"]],
+["脱皮","昆虫やヘビなどが、古い皮や殻を脱ぐこと。","小さくなった殻を脱いで、大きくなる。",["背中が割れて 白い羽が出た","ぬいだ殻はまだ 木につかまってる"],["脱いだばかりの 体はやわらかい","強くなるまえが いちばんあぶない"]],
+["ふりこ","ひもにつるしたおもりの往復。1往復の時間は、重さではなくひもの長さで決まる。","離れても、同じ時間でもどってくる。",["重くしても 軽くしても","同じ時間で もどってくる"],["行ったと思えば もう帰り道","いちばん速いのは まん中のとき"]],
+["過冷却","水などが、凍る温度より冷えても液体のままでいる状態。","ずっとがまんして、きっかけひとつで一気に変わる。",["とっくに凍る 温度なのに","まだ水のまま しずかにしている"],["ボトルを軽く たたいただけで","いっせいに 真っ白になった"]],
+["残像","光が消えたあとも、しばらく見えているように感じること。","消えたあとも、目の中に残る。",["花火が消えた 夜の空に","まだ花火の かたちがある"],["目をとじても 明かりが残る","消えたあとのほうが 長く見てる"]],
+["磁石","鉄などを引きつけるもの。同じ極は反発し、ちがう極は引きあう。","向きしだいで、逃げもするし、くっつきもする。",["近づけるほど 逃げていく","向きを変えたら くっついた"],["半分に割っても また割っても","北と南が かならずできる"]]
+];
+// こころ：気分, ことば, 問い, 続きの2組
+const HEART=[
+["明るい","はじまり","それは何時ごろ、どこではじまった？",["ここからだって 声がした","ふり向いたら 自分の声だ"],["まっさらな くつひもを結ぶ","まだだれも知らない 朝のこと"]],
+["明るい","約束","その約束は、もうはたされた？",["小指をほどいた そのあとも","指先だけが 覚えている"],["晴れたら行こうと 言ったきみが","雨でも笑って 立っていた"]],
+["明るい","ただいま","ドアの向こうに、だれがいる？",["ただいまの声が 重なって","カレーのにおいが ドアを開けた"],["遠回りした ぶんだけ","ただいまが 大きくなる"]],
+["明るい","夢中","時間を忘れていたのは、何をしていたとき？",["気がついたら もう夕方で","ひざの砂も そのままだった"],["名前を呼ばれて 三回目","やっと世界に 音がもどる"]],
+["せつない","さよなら","言えたさよなら？ 言えなかったさよなら？",["さよならって言えば 終われたのに","またねと言って 手をふった"],["さよならの「さ」で 息が止まって","かわりに天気の 話をした"]],
+["せつない","片思い","相手は、いま何をしている？",["きみの名前を まだ呼べなくて","となりの席の 椅子を引いた"],["好きだと言わない 理由ばかり","ノートのすみに 増えていく"]],
+["せつない","後悔","もどれるなら、何時何分にもどる？",["あのとき追いかけて いればなんて","信号はもう 青になってる"],["送らなかった ひとことが","いまも画面に 残っている"]],
+["せつない","会いたい","会えたら、最初のひとことは？",["会いたいなんて 打って消して","元気？とだけ 送ってみる"],["きみの町行きの 電車が来て","乗らないまま 見送った"]],
+["しずか","沈黙","だまっているのは、だれ？ なぜ？",["ふたりでだまって 歩く道","足音だけが しゃべってる"],["言葉がとぎれた すきまから","冷蔵庫の音が 聞こえてきた"]],
+["しずか","ひとり","さびしいひとり？ 自由なひとり？",["ひとり分の お湯をわかす","今夜は長く 歌っていい"],["だれもいない 帰り道で","いちばん好きな 歌をうたう"]],
+["しずか","夜ふけ","窓の外に、何が見える？",["二時をまわった 台所で","水を一杯 飲みほした"],["眠れないのは ぼくだけじゃない","向かいの窓に 灯りがつく"]],
+["しずか","思い出","いちばんに浮かぶのは、におい？ 音？ 色？",["引き出しの奥の 半券に","あの日の夏が 残っていた"],["笑った顔は 覚えてるのに","何を話したか 思い出せない"]],
+["つよい","勇気","何の、どのくらい手前で立ち止まっている？",["ふるえたままで いいんだよ","ふるえたままで 手をあげた"],["一歩と呼ぶには 小さすぎる","それでも昨日と ちがう場所"]],
+["つよい","旅立ち","かばんに入れなかったものは？",["かばんひとつで 足りるのに","閉まらないのは 気持ちのほう"],["見送る人の 手が小さくなる","ぼくは前だけ 見ることにした"]],
+["つよい","くやしさ","だれに、何を見せたい？",["泣いてないよと 言った声が","いちばん泣いて いたんだな"],["負けた帰りの 坂道を","いつもの倍の 速さでのぼる"]],
+["つよい","本音","ほんとうは、だれに聞いてほしい？",["平気だよって 言うたびに","平気じゃないのが ばれていく"],["いい子の声を ぬいだら","ちょっとかすれた 声が出た"]]
+];
+const ownHeart=w=>["",w,`「${w}」と聞いて、最初に浮かぶ景色は？`,[`「${w}」と小さく 書いてみた`,"まだだれにも 見せていない"],[`${w}のことを 考えていたら`,"ひと駅ぶん 乗りすごした"]];
+// 気分ごとの伴奏：速さ, [コード名, 音(MIDI)]
+const MOOD={
+"おまかせ":null,
+"明るい":[108,["C",[48,60,64,67]],["G",[43,59,62,67]],["Am",[45,60,64,69]],["F",[41,60,65,69]]],
+"せつない":[80,["F",[41,60,65,69]],["G",[43,59,62,67]],["Em",[40,59,64,67]],["Am",[45,60,64,69]]],
+"しずか":[64,["Cmaj7",[48,59,64,67]],["Am7",[45,60,64,67]],["Fmaj7",[41,60,64,69]],["G",[43,59,62,67]]],
+"つよい":[126,["Am",[45,60,64,69]],["F",[41,60,65,69]],["C",[48,60,64,67]],["G",[43,59,62,67]]]};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let mood="おまかせ",s=SCI[0],h=HEART[4],v=0,keepS=false,keepH=false,busy=false;
+const pick=(a,not)=>{const b=a.filter(x=>x!==not);return b[Math.random()*b.length|0]};
+const pool=()=>HEART.filter(x=>mood==="おまかせ"||x[0]===mood);
+const verse=()=>[...s[3+(v&1)],...h[3+(v>>1)]];
+const band=()=>MOOD[mood]||MOOD[h[0]]||MOOD["せつない"];
+function show(){
+  $("sWord").textContent=s[0];$("hWord").textContent=h[1];
+  const el=$("verse");el.replaceChildren(...verse().map(t=>{const e=document.createElement("span");e.textContent=t;return e}));
+  el.classList.remove("in");void el.offsetWidth;el.classList.add("in");
+  $("fT").textContent=`「${s[0]}」のほんとうの意味`;$("fact").textContent=s[1];$("hint").textContent=s[2];$("ask").textContent=h[2];
+  showBand();
+}
+function showBand(){
+  const b=band();$("chords").replaceChildren(...b.slice(1).map(c=>{const e=document.createElement("div");e.textContent=c[0];return e}));
+  $("tempo").textContent=`1分に${b[0]}拍`;
+}
+function draw(){
+  if(busy)return;
+  if(keepS&&keepH){v=(v+1)%4;show();return}
+  const ns=keepS?s:pick(SCI,s),nh=keepH?h:pick(pool(),h);
+  busy=true;let n=0;
+  if(!keepS)$("sSeed").classList.add("spin");if(!keepH)$("hSeed").classList.add("spin");
+  const t=setInterval(()=>{
+    if(!keepS)$("sWord").textContent=pick(SCI)[0];if(!keepH)$("hWord").textContent=pick(pool())[1];
+    if(++n>7){clearInterval(t);busy=false;s=ns;h=nh;v=Math.random()*4|0;$("sSeed").classList.remove("spin");$("hSeed").classList.remove("spin");show()}
+  },80);
+}
+function setKeep(id,on){$(id).setAttribute("aria-pressed",on);$(id).textContent=on?"とめています":"とめておく"}
+Object.keys(MOOD).forEach(m=>{const b=document.createElement("button");b.className="pill";b.textContent=m;b.setAttribute("aria-pressed",m===mood);
+  b.onclick=()=>{if(busy)return;mood=m;[...$("moods").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
+    if(!keepH&&!pool().includes(h)){h=pick(pool());show()}else showBand()};$("moods").append(b)});
+$("draw").onclick=draw;
+$("alt").onclick=()=>{if(!busy){v=(v+1)%4;show()}};
+$("sKeep").onclick=()=>{if(!busy)setKeep("sKeep",keepS=!keepS)};
+$("hKeep").onclick=()=>{if(!busy)setKeep("hKeep",keepH=!keepH)};
+$("ownGo").onclick=()=>{const w=$("own").value.trim();if(!w||busy)return;h=ownHeart(w);setKeep("hKeep",keepH=true);show();$("verse").scrollIntoView({block:"center",behavior:"smooth"})};
+$("own").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("ownGo").click()};
+// 伴奏
+let ac,timer,next,beat;
+function tone(m,t,d,g,type){const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.015);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+function tick(){
+  while(next<ac.currentTime+.15){
+    const b=band(),len=60/b[0],i=(beat>>2)%4,k=beat%4,n=b[1+i][1];
+    if(k===0){tone(n[0],next,len*3.6,.22,"triangle");const wait=(next-ac.currentTime)*1000;setTimeout(()=>{if(timer)[...$("chords").children].forEach((e,j)=>e.classList.toggle("on",j===i))},wait)}
+    if(k===0||k===2)n.slice(1).forEach(m=>tone(m,next,len*1.9,.07,"triangle"));
+    else tone(n[1+(k===3?2:1)]+12,next,len*.9,.05,"sine");
+    next+=len;beat++;
+  }
+}
+function stop(){clearInterval(timer);timer=null;ac&&ac.suspend();$("play").textContent="▶ 鳴らす";[...$("chords").children].forEach(e=>e.classList.remove("on"))}
+$("play").onclick=async()=>{
+  if(timer){stop();return}
+  if(ac)ac.close();
+  ac=new (window.AudioContext||window.webkitAudioContext)();timer=setInterval(tick,40);next=ac.currentTime+.08;beat=0;$("play").textContent="■ 止める";await ac.resume();
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&timer)stop()});
+// 書くところ
+const lines=()=>$("pad").value.split("\n").map(x=>x.trim()).filter(Boolean);
+function mora(t){const x=t.replace(/[\s\u3000、。，．,.!?！？「」『』（）()・…〜～]/g,"");if(!x)return null;if(!/^[ぁ-ゖァ-ヺー]+$/.test(x))return null;return x.replace(/[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]/g,"").length}
+function plant(n){
+  const g=Math.min(n,16),top=118-g*5.2;let r=`<ellipse cx="60" cy="124" rx="46" ry="9" fill="#8a6547"/>`;
+  if(!n)r+=`<ellipse cx="60" cy="116" rx="8" ry="6" fill="#5f4430"/>`;
+  else{r+=`<path d="M60 120Q${60+(g%2?5:-5)} ${(120+top)/2} 60 ${top}" stroke="#2f7d4f" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    for(let i=0;i<Math.min(Math.ceil(g/2),7);i++){const y=top+i*10,d=i%2?1:-1;if(y<116)r+=`<ellipse cx="${60+d*13}" cy="${y}" rx="12" ry="5.5" fill="#4aa56c" transform="rotate(${d*-24} ${60+d*13} ${y})"/>`}
+    if(n>=12){for(let a=0;a<6;a++)r+=`<circle cx="${60+11*Math.cos(a*Math.PI/3)}" cy="${top-6+11*Math.sin(a*Math.PI/3)}" r="7.5" fill="#e8718a"/>`;r+=`<circle cx="60" cy="${top-6}" r="6.5" fill="#ffd25e"/>`}
+    else if(n>=8)r+=`<ellipse cx="60" cy="${top-5}" rx="7" ry="10" fill="#e8718a"/>`}
+  $("plant").innerHTML=r;
+  $("stage").textContent=!n?"まだ、たね":n<4?`芽が出た（${n}行）`:n<8?`葉がふえた（${n}行）`:n<12?`つぼみ（${n}行）`:`花が咲いた（${n}行）`;
+}
+function pad(){const l=lines();plant(l.length);store("tane-draft",$("pad").value);
+  $("cnt").replaceChildren(...l.map(t=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span"),m=mora(t);a.textContent=t;b.textContent=m===null?"―":m+"音";li.append(a,b);return li}))}
+$("pad").oninput=pad;
+$("use").onclick=()=>{if(busy)return;const p=$("pad");p.value=(p.value.trim()?p.value.trimEnd()+"\n\n":"")+verse().join("\n")+"\n";pad();p.focus();p.scrollIntoView({block:"center",behavior:"smooth"})};
+const say=t=>{$("msg").textContent=t};
+const copy=t=>navigator.clipboard.writeText(t).then(()=>say("コピーしました。"),()=>say("コピーできませんでした。文字を選んでコピーしてください。"));
+$("copy").onclick=()=>$("pad").value.trim()?copy($("pad").value.trim()):say("まだ何も書いていません。");
+$("clear").onclick=()=>{if($("pad").value.trim()&&confirm("書いた歌詞を消して、白紙にしますか？")){$("pad").value="";pad();say("")}};
+function box(){const b=load("tane-box",[]);
+  if(!b.length){$("box").textContent="まだ空です。気に入った歌詞をしまっておけます。";return}
+  $("box").replaceChildren(...b.map((x,i)=>{const d=document.createElement("div"),p=document.createElement("p"),r=document.createElement("div");d.className="saved";p.textContent=x;r.className="row";
+    [["書くところへ出す",()=>{if($("pad").value.trim()&&!confirm("いま書いている歌詞と入れかえますか？"))return;$("pad").value=x;pad();$("pad").scrollIntoView({block:"center"})}],["捨てる",()=>{if(confirm("このたねを捨てますか？")){b.splice(i,1);store("tane-box",b);box()}}]].forEach(([t,f])=>{const e=document.createElement("button");e.className="pill";e.textContent=t;e.onclick=f;r.append(e)});
+    d.append(p,r);return d}))}
+$("save").onclick=()=>{const t=$("pad").value.trim();if(!t){say("まだ何も書いていません。");return}const b=load("tane-box",[]);if(b.includes(t)){say("もう入っています。");return}b.unshift(t);say(store("tane-box",b)?"たね箱にしまいました。":"保存できませんでした。コピーして残してください。");box()};
+$("pad").value=load("tane-draft","");
+show();pad();box();
+</script>
+</body>
+</html>
